@@ -127,3 +127,8 @@ assert.ok(nav.includes('href="https://lasp.colorado.edu/data/store/suncet/" targ
 assert.match(nav,/<span [^>]*aria-disabled="true"[^>]*>NASA Data Archive /)
 assert.doesNotMatch(nav,/<a [^>]*>NASA Data Archive/)
 console.log('LASP destination and inactive NASA archive placeholder passed.')
+
+assert.equal(elements.versionNote.textContent,'')
+run("state.versions.calibration='1.2.3';drawVersions()")
+assert.equal(elements.versionNote.textContent,'Calibration 1.2.3')
+assert.ok(html.includes('What do these versions mean?'))

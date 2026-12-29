@@ -58,7 +58,7 @@ function drawVersions(){
   const values=['software','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
   $('versions').hidden=false
   $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
-  $('versionNote').textContent='Jetson test-processing defaults'+(v.calibration?' · Calibration '+v.calibration:'')
+  $('versionNote').textContent=v.calibration?'Calibration '+v.calibration:''
 }
 function passStatus(p){
   if(p.cancelled)return 'Cancelled'
