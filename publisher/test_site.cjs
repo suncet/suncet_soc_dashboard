@@ -99,3 +99,25 @@ assert.equal(elements.theme['aria-pressed'],'false')
 run("state.versions.psf='example';drawVersions()")
 assert.doesNotMatch(elements.versionList.innerHTML,/PSF/)
 console.log('Dark and light wordmarks, external links and PSF placement passed.')
+
+assert.doesNotMatch(html,/Level 0[.]5 schema|Individual fixes|decoders selected|confirm which versions/i)
+assert.match(html,/ground decoders associated with the flight software versions on the spacecraft bus and the two instruments/)
+run(`
+const example={...state.runs[0],stage:'Level 0.5',scope:'Pipeline',folders:[],
+               versions:{software:'1.0.0',schema:'9.8.7',bus:'2.0.7'}}
+state.versions=example.versions
+state.runs=[example]
+drawVersions()
+$('details').open=true
+showRun(example)
+`)
+for(const target of ['versionList','content']){
+  assert.doesNotMatch(elements[target].innerHTML,/schema|9[.]8[.]7/i)
+  assert.match(elements[target].innerHTML,/Pipeline software.*1[.]0[.]0.*Bus version.*2[.]0[.]7/)
+}
+assert.match(elements.content.innerHTML,/Level 0[.]5/)
+run("location.hash='#history';$('find').value='9.8.7';drawRuns()")
+assert.match(elements.rows.innerHTML,/No matching/)
+run("$('find').value='2.0.7';drawRuns()")
+assert.match(elements.rows.innerHTML,/test0/)
+console.log('Overview, run detail and search exclude the internal database version.')

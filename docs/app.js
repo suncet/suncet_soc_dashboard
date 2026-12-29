@@ -26,7 +26,7 @@ let state,problem='',page=0,dayMode='today',checking=false
 let frames=[],position=0,playback=null
 const passFor = r => state.passes.find(p=>p.id===r.passId)
 const matching = p => state.runs.filter(r=>r.passId===p.id)
-const versions = {software:'Pipeline software',schema:'Level 0.5 schema',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF ID'}
+const versions = {software:'Pipeline software',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF ID'}
 const runLabel = r => r.passId || ({Named:'Custom run',Test:'Test run'}[r.scope] || r.scope)
 const runSources = {
   Named:'This run used a dedicated processing folder. Its private folder name is omitted.',
@@ -55,7 +55,7 @@ function health(){
 }
 function drawVersions(){
   const v=state.versions
-  const values=['software','schema','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
+  const values=['software','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
   $('versions').hidden=false
   $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
   $('versionNote').textContent='Jetson test-processing defaults'+(v.calibration?' · Calibration '+v.calibration:'')
@@ -171,7 +171,7 @@ function drawRuns(){
   if(history){
     const query=$('find').value.trim().toLowerCase()
     rows=rows.filter(r=>(!$('result').value||$('result').value===r.status)&&(!$('scope').value||$('scope').value===r.scope)&&
-      [runLabel(r),r.stage,r.id,isoDay(r.start),...Object.values(r.versions)].join(' ').toLowerCase().includes(query))
+      [runLabel(r),r.stage,r.id,isoDay(r.start),...Object.keys(versions).map(key=>r.versions[key])].join(' ').toLowerCase().includes(query))
   }else if(dayMode!=='today')rows=rows.filter(r=>withinWindow(r.start))
   $('subtitle').textContent=history?rows.length+' records · UTC':dayMode==='today'?'Latest attempts across all dates · UTC':isoDay(windowStart())+' – '+isoDay(windowStart()+2*DAY)+' · UTC'
   $('listTitle').textContent=history?'Processing history':dayMode==='today'?'Recent processing':'Processing in these 72 hours'

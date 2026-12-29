@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>SunCET Science Operations Center Dashboard</title>
 <link rel="icon" href="suncet.png?v=4"><link rel="stylesheet" href="style.css?v=4">
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -72,9 +72,8 @@
    <span id="versionNote"></span>
    <details>
     <summary>What do these versions mean?</summary>
-    <p><b>Pipeline software</b> gives the official release number of the <a href="https://github.com/suncet/suncet_processing_pipeline" target="_blank" rel="noopener">SunCET processing pipeline ↗</a> used as the base for processing. Individual fixes can be applied between releases.</p>
-    <p><b>Bus, CSIE and Dual SPS</b> identify the ground decoders selected for the flight software releases of the spacecraft bus and the two instruments. These settings describe how the pipeline interprets the packets. They do not confirm which versions are running on board.</p>
-    <p><b>Level 0.5 schema</b> identifies which decoded telemetry can share a DuckDB database. A decoder or validation change can require a new database even when the onboard software stays the same.</p>
+    <p><b>Pipeline software</b> is the official release version of the <a href="https://github.com/suncet/suncet_processing_pipeline" target="_blank" rel="noopener">SunCET processing pipeline ↗</a>.</p>
+    <p><b>Bus, CSIE and Dual SPS</b> identify the ground decoders associated with the flight software versions on the spacecraft bus and the two instruments.</p>
     <p><b>Metadata</b> identifies the definition of the fields in the data products. The suffix <b>dev</b> means the definition is still in development.</p>
     <p>Run details can also include the <b>data release</b>, <b>calibration</b> and a <b>PSF ID</b> identifying the point spread function calibration used for image processing.</p>
    </details>
