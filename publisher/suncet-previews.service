@@ -1,0 +1,11 @@
+[Unit]
+Description=Build Level 3 thumbnails from the LASP public archive
+After=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/suncet/soc-status
+ExecStart=/usr/bin/python3 -B previews.py feed
+TimeoutStartSec=50min
+UMask=0077
+NoNewPrivileges=true
+Nice=15

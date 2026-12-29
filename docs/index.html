@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>SunCET SOC · Processing status</title>
+<link rel="icon" href="sun.svg"><link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="logo"><img src="sun.svg" width="42" height="42" alt=""> SunCET <span>SOC</span></div>
+ <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a></nav>
+ <div class="clock" id="clock"></div>
+</div></header>
+<main class="wrap">
+ <section id="beat" class="beat wait" role="status">
+  <div class="signal"><svg viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg></div>
+  <div><b id="health">Checking Jetson heartbeat…</b><small id="sample">Waiting for the first report</small></div>
+  <div class="interval"><b id="age"></b><small>5 min reporting interval</small></div>
+  <button id="refresh" aria-label="Check for new report">↻ Check now</button>
+ </section>
+ <div id="warnings" role="alert"></div>
+ <section id="versions" hidden></section>
+ <div id="overview">
+ <section id="collectors" aria-label="Jetson telemetry collection"></section>
+ <section class="panel timeline">
+  <div class="head"><div><h1>Pass timeline</h1><small id="lineCaption">X-band contacts and processing · UTC</small></div>
+   <div class="buttons"><button id="latest">Last activity</button><button id="today">Today</button><button id="prev" aria-label="Previous day">‹</button><input type="date" id="day" aria-label="Center date in UTC"><button id="next" aria-label="Next day">›</button></div>
+  </div>
+  <div id="rail"></div>
+  <div id="contacts"></div>
+ </section>
+ </div>
+ <div class="columns">
+ <section class="panel" id="log">
+  <div class="head"><div><h2 id="listTitle">Recent processing</h2><small id="subtitle"></small></div><a href="#history" id="all">All runs →</a></div>
+  <div class="filters" id="filters" hidden>
+   <input id="find" type="search" placeholder="Pass, date, version or run…" aria-label="Find runs">
+   <select id="result" aria-label="Result"><option value="">All results</option><option>Succeeded</option><option>Partial</option><option>Failed</option><option>Processing</option><option>Queued</option><option>Unconfirmed</option><option>Unknown</option></select>
+   <select id="scope" aria-label="Source"><option value="">All sources</option><option>Pipeline</option><option>Named</option><option>Test</option><option>Benchmark</option></select>
+  </div>
+  <div id="rows"></div>
+ </section>
+ <section class="panel" id="viewer">
+  <div class="head"><h2>Level 3 imagery</h2><button id="expand" aria-label="Expand viewer">Expand ⤢</button></div>
+  <div id="mediaEmpty">Checking LASP archive…</div>
+  <div id="movie" hidden>
+   <div class="image"><img id="frame" alt="SunCET Level 3 preview"><span id="type"></span></div>
+   <div class="controls">
+    <div class="pair"><b id="obs"></b><small id="count"></small></div>
+    <input type="range" id="seek" min="0" max="0" value="0" aria-label="Observation frame">
+    <div class="pair">
+     <div class="buttons"><button id="back" aria-label="Previous frame">‹</button><button id="play">▶ Play</button><button id="forward" aria-label="Next frame">›</button></div>
+     <button id="last">Latest</button>
+    </div>
+    <div class="pair meta"><a id="folder" target="_blank" rel="noopener">Data folder ↗</a><a id="jp2" target="_blank" rel="noopener">Original JP2 ↗</a></div>
+    <small id="imageNote"></small>
+   </div>
+  </div>
+ </section>
+ </div>
+ <footer><span>SunCET Science Operations Center</span><span>All times UTC · Public processing summary</span></footer>
+</main>
+<dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form><div id="content"></div></dialog>
+</body></html>

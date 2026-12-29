@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh public LASP Level 3 previews hourly
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish sanitized SunCET SOC heartbeat and processing summary
+After=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/suncet/soc-status
+EnvironmentFile=%h/.config/suncet/status/publisher.env
+ExecStart=/bin/bash %h/.local/share/suncet/soc-status/publish.sh
+TimeoutStartSec=150s
+UMask=0077
+NoNewPrivileges=true
+Nice=10

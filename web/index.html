@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SunCET SOC · Pipeline</title>
+<link rel="icon" href="/sun.svg">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="/sun.svg" width="40" height="40" alt="">SunCET <span>SOC</span></div>
+  <nav><a href="#overview">Overview</a><a href="#runs">Run history</a></nav>
+  <div id="link" role="status">Connecting</div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+   <div><h1 id="heading">Pipeline overview</h1><div id="source">Reading Jetson telemetry…</div></div>
+   <div class="tools">
+    <label><span id="clock"></span><select id="interval" aria-label="Auto refresh interval">
+      <option value="30">Every 30s</option><option value="60">Every 1m</option>
+      <option value="300">Every 5m</option><option value="0">Manual</option>
+    </select></label>
+    <button id="refresh">Refresh</button>
+   </div>
+  </div>
+  <div id="warnings" role="alert"></div>
+  <div id="loading">Connecting to the SOC over SSH…</div>
+  <div id="overview" hidden>
+    <section id="stages"></section>
+    <div class="columns">
+     <section id="jobs"></section>
+     <section id="node"></section>
+    </div>
+  </div>
+  <section id="history" hidden>
+   <div class="section-title">
+    <h2 id="runTitle"></h2>
+    <a href="#runs" id="showRuns">View all runs →</a>
+    <div class="filters" hidden>
+     <input id="search" type="search" aria-label="Search runs" placeholder="Search runs…">
+     <select id="scope" aria-label="Run source"><option value="">All sources</option><option>Pipeline</option><option>Named</option><option>Test</option><option>Benchmark</option></select>
+     <select id="status" aria-label="Run result"><option value="">All results</option><option>Succeeded</option><option>Failed</option><option>Running</option><option>Starting</option><option>Unconfirmed</option><option>Unknown</option></select>
+    </div>
+   </div>
+   <div id="runList"></div>
+  </section>
+  <footer><span>SunCET Science Operations Center</span><span>Read-only · All times UTC</span></footer>
+</main>
+<dialog id="details" aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form><div id="detail"></div></dialog>
+</body></html>

@@ -1,0 +1,62 @@
+// Offline state and presentation checks using the same client script as Pages.
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
+const assert = require('node:assert/strict')
+const dir = path.join(__dirname,'..',fs.existsSync(path.join(__dirname,'../docs'))?'docs':'site')
+const js = fs.readFileSync(path.join(dir,'app.js'),'utf8')
+const html = fs.readFileSync(path.join(dir,'index.html'),'utf8')
+const elements = Object.fromEntries([...html.matchAll(/id="([\w-]+)"/g)].map(m=>[m[1], {
+  classList:{toggle(){}},clientWidth:840,value:'',innerHTML:'',textContent:''
+}]))
+const context = vm.createContext({
+  document:{getElementById:id=>elements[id],addEventListener(){},querySelectorAll:()=>[],
+            querySelector:()=>({classList:{toggle(){}}})},
+  location:{hostname:'localhost'}, window:{}, setInterval(){},clearInterval(){}
+})
+vm.runInContext(js.slice(0,js.lastIndexOf('check()')),context)
+const run = text=>vm.runInContext(text,context)
+function testAge(age,color) {
+  run('state={heartbeat:epoch() - '+age+'};health()')
+  assert.equal(elements.beat.className,'beat '+color)
+}
+testAge(299,'ok')
+testAge(600,'wait')
+testAge(900,'bad')
+testAge(-90,'bad')
+run("problem='offline';health()")
+assert.match(elements.health.textContent,/unreachable/)
+run(`
+problem=''
+state={heartbeat:epoch(),schedule:true,versions:{},warnings:[],runs:[],passes:[
+  {id:'XB-1',start:epoch()+600,end:epoch()+900,process:epoch()+1200,levels:['1','2']}]}
+draw()
+`)
+assert.match(elements.contacts.innerHTML,/Upcoming passes/)
+run("state.schedule=false;state.passes=[];draw()")
+assert.match(elements.contacts.innerHTML,/Awaiting/)
+run("loadPlayer({frames:[{image:'test-20261009_001432-0.1.0.jpg',path:'test/2026/10/v0.1.0/suncet_telescope_level3_20261009_001432Z_v0.1.0.jp2',test:true,version:'0.1.0',time:1791504872}]})")
+assert.match(elements.type.textContent,/Ground test/)
+assert.match(elements.jp2.href,/^https:\/\/lasp\.colorado\.edu\/data\/store\/suncet\/test\//)
+console.log('Heartbeat, pass schedule, offline and Level 3 viewer checks passed.')
+run(`
+state.telemetry={
+  satnogs:{source:1793634280,stored:1793634430,pull:1798502400,total:60,decoded:60,status:'Decoded',collector:'On schedule'},
+  uhf:{source:1793921858,stored:1793923212,pull:1798502403,total:11,processed:7,testOnly:3,status:'Processed',collector:'Overdue'}
+}
+$('day').value='2027-01-01'
+dayMode='manual'
+state.schedule=true
+state.passes=[-1,0,86400,259199,259200].map((x,i)=>({id:'XB-'+i,start:windowStart()+x,end:windowStart()+x+30}))
+state.runs=[0,259199,259200].map((x,i)=>({id:'test'+i,images:1,start:windowStart()+x,status:'Succeeded',stage:'Level 1'}))
+draw()
+`)
+assert.equal(run('windowStart()'),Date.parse('2026-12-31T00:00:00Z')/1000)
+assert.deepEqual(Array.from(run('eventsForWindow().filter(e=>e.p).map(e=>e.p.id)')),['XB-1','XB-2','XB-3'])
+assert.match(elements.lineCaption.textContent,/72 hours.*3 X-band passes.*2 processing runs/)
+assert.match(elements.rail.innerHTML,/31 Dec 2026.*01 Jan 2027.*02 Jan 2027/)
+assert.match(elements.rows.innerHTML,/test0/)
+assert.doesNotMatch(elements.rows.innerHTML,/test2/)
+assert.match(elements.collectors.innerHTML,/SatNOGS.*15:44:40.*15:47:10.*Decoded/)
+assert.match(elements.collectors.innerHTML,/UHF ground network.*Overdue.*Processed/)
+console.log('72-hour boundaries, year rollover and collector cards passed.')

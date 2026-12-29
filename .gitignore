@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.idea/
+.env
+*.log
+*.local.json
+*.local.ini
+.env*
+*.pem
+*.key
+*.pub
+id_ed25519*
+id_rsa*
+.ssh/
+feed/
