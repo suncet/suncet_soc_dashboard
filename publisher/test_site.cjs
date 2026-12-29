@@ -121,3 +121,9 @@ assert.match(elements.rows.innerHTML,/No matching/)
 run("$('find').value='2.0.7';drawRuns()")
 assert.match(elements.rows.innerHTML,/test0/)
 console.log('Overview, run detail and search exclude the internal database version.')
+
+const nav=html.split('<nav>')[1].split('</nav>')[0]
+assert.ok(nav.includes('href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP Data Archive ↗'))
+assert.match(nav,/<span [^>]*aria-disabled="true"[^>]*>NASA Data Archive /)
+assert.doesNotMatch(nav,/<a [^>]*>NASA Data Archive/)
+console.log('LASP destination and inactive NASA archive placeholder passed.')

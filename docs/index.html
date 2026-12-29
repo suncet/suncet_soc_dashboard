@@ -5,13 +5,15 @@
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <title>SunCET Science Operations Center Dashboard</title>
-<link rel="icon" href="suncet.png?v=4"><link rel="stylesheet" href="style.css?v=4">
+<link rel="icon" href="suncet.png?v=4"><link rel="stylesheet" href="style.css?v=5">
 <script src="app.js?v=5" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
  <h1 class="logo"><img id="wordmark" src="suncet-white.png" width="68" height="68" alt="SunCET"><span>Science Operations Center Dashboard</span></h1>
- <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a><button id="theme" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">☀</button></nav>
+ <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP Data Archive ↗</a>
+  <span class="pendingArchive" role="link" aria-disabled="true" title="Coming soon from NASA’s Solar Data Analysis Center (SDAC)">NASA Data Archive <small>Soon</small></span>
+  <button id="theme" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">☀</button></nav>
  <div class="clock" id="clock"></div>
 </div></header>
 <main class="wrap">
