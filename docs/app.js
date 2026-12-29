@@ -6,9 +6,8 @@ const archive = 'https://lasp.colorado.edu/data/store/suncet/'
 const escapeText = value => String(value ?? '—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const epoch = () => Math.floor(Date.now()/1000)
 const isoDay = ts => new Date(ts*1000).toISOString().slice(0,10)
-const date = t => new Date(t*1000).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
 const clock = t => t ? new Date(t*1000).toISOString().slice(11,19) : '—'
-const stamp = t => t ? date(t)+' · '+clock(t)+' UTC' : '—'
+const stamp = t => t ? isoDay(t)+' · '+clock(t)+' UTC' : '—'
 const elapsed = s => s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':s<86400?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h'
 const duration = r => r.end ? elapsed(r.end-r.start) : r.status==='Processing'?'Running':'—'
 const selectedDay = () => Date.parse($('day').value+'T00:00:00Z')/1000
@@ -27,7 +26,7 @@ let state,media,problem='',page=0,dayMode='today',checking=false
 let frames=[],position=0,playback=null
 const passFor = r => state.passes.find(p=>p.id===r.passId)
 const matching = p => state.runs.filter(r=>r.passId===p.id)
-const versions = {software:'Pipeline software',schema:'Level 0.5 schema',bus:'Bus CTDB',csie:'CSIE CTDB',dsps:'Dual SPS CTDB',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF'}
+const versions = {software:'Pipeline software',schema:'Level 0.5 schema',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF'}
 const numImages = r => {
   const expected=passFor(r)?.expected
   return r.images.toLocaleString('en-US')+(expected!=null?' / '+expected:'')
@@ -45,18 +44,19 @@ function health(){
   $('health').textContent=title
   $('age').textContent=age===null?'':elapsed(Math.max(0,age))+' ago'
   $('sample').textContent=state?'Last report '+stamp(state.heartbeat)+(color!=='ok'?' · Displaying last known data':''):problem||'Waiting for the first report'
-  document.title=(color==='bad'?'⚠ ':'')+'SunCET SOC · Processing status'
+  document.title=(color==='bad'?'⚠ ':'')+'SunCET Science Operations Center Dashboard'
 }
 function drawVersions(){
   const v=state.versions
   const test=media?.frames.filter(f=>f.test).at(-1)
   const latest=media?.frames.filter(f=>!f.test).at(-1)
-  const values=[['Pipeline software',v.software],['Level 0.5 schema',v.schema],['Bus CTDB',v.bus],['CSIE CTDB',v.csie],['Dual SPS CTDB',v.dsps],['Metadata',v.metadata],
-    [v.data?'Data release':latest?'LASP release':'LASP test release',v.data||latest?.version||test?.version],
-    [v.psf?'PSF model':latest?'PSF model':'Test PSF ID',v.psf||(!latest&&media?.testPsf)||null]]
+  const values=['software','schema','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
+  values.push(
+    [v.data?'Data release':latest?'LASP data version':test?'LASP test data version':'Data release',v.data||latest?.version||test?.version],
+    [v.psf?'PSF model':latest?'PSF model':'Test PSF ID',v.psf||(!latest&&media?.testPsf)||null])
   $('versions').hidden=false
-  $('versions').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')+
-   '<div class="noteline">Jetson test-processing defaults · Calibration '+escapeText(v.calibration||'version unreported')+' · LASP versions reflect published products</div>'
+  $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
+  $('versionNote').textContent='Jetson test-processing defaults · Calibration '+(v.calibration||'version unreported')
 }
 function passStatus(p){
   if(p.cancelled)return 'Cancelled'
@@ -66,7 +66,7 @@ function passStatus(p){
   return epoch()<p.end?'Planned':'Awaiting'
 }
 function stationName(key){
-  return key==='satnogs'?'SatNOGS':'UHF ground network'
+  return key==='satnogs'?'SatNOGS':'LASP UHF ground network'
 }
 function drawCollectors(){
   $('collectors').innerHTML=['satnogs','uhf'].map(key=>{
@@ -119,7 +119,7 @@ function eventsForWindow(){
 let groups=[]
 function dayRail(start,events){
   const today=isoDay(start)===isoDay(epoch())
-  let html='<div class="daycell'+(today?' currentday':'')+'"><b>'+date(start)+(today?' · Today':'')+'</b><div class="scale">'
+  let html='<div class="daycell'+(today?' currentday':'')+'"><b>'+isoDay(start)+(today?' · Today':'')+'</b><div class="scale">'
   for(let h=0;h<=24;h+=6)html+='<span class="tick" style="left:'+h/24*100+'%">'+String(h).padStart(2,'0')+'</span>'
   const offset=(epoch()-start)/864
   if(today)html+='<span class="now" style="left:'+offset+'%">'+clock(epoch()).slice(0,5)+'</span>'
@@ -153,7 +153,7 @@ function drawTimeline(){
   const runs=events.filter(e=>e.r)
   $('lineCaption').textContent='72 hours · UTC · '+(state.schedule?passes.length+' X-band passes':'Pass schedule unavailable')+' · '+runs.length+' processing runs'
   const upcoming=state.passes.filter(p=>p.start>epoch()&&!p.cancelled)
-  let text=passes.map(p=>'<button class="event" data-pass="'+escapeText(p.id)+'">'+badge(passStatus(p))+' '+escapeText(p.id)+' · '+date(p.start)+' '+clock(p.start).slice(0,5)+'–'+clock(p.end).slice(0,5)+(p.process?' · Est. processing '+clock(p.process).slice(0,5):'')+'</button>').join('')
+  let text=passes.map(p=>'<button class="event" data-pass="'+escapeText(p.id)+'">'+badge(passStatus(p))+' '+escapeText(p.id)+' · '+isoDay(p.start)+' '+clock(p.start).slice(0,5)+'–'+clock(p.end).slice(0,5)+(p.process?' · Est. processing '+clock(p.process).slice(0,5):'')+'</button>').join('')
   if(!text)text=state.schedule?'No scheduled passes in these 72 hours.':'Awaiting the first X-band schedule file.'
   if(runs.length)text+='<span class="hint">Select a timeline marker for details</span>'
   else if(recent)text+='<span class="hint">Last processing run · '+stamp(recent.start)+'</span>'
@@ -167,15 +167,15 @@ function drawRuns(){
   if(history){
     const query=$('find').value.trim().toLowerCase()
     rows=rows.filter(r=>(!$('result').value||$('result').value===r.status)&&(!$('scope').value||$('scope').value===r.scope)&&
-      [r.passId,r.stage,r.id,isoDay(r.start),date(r.start),...Object.values(r.versions)].join(' ').toLowerCase().includes(query))
+      [r.passId,r.stage,r.id,isoDay(r.start),...Object.values(r.versions)].join(' ').toLowerCase().includes(query))
   }else if(dayMode!=='today')rows=rows.filter(r=>withinWindow(r.start))
-  $('subtitle').textContent=history?rows.length+' records · UTC':dayMode==='today'?'Latest attempts across all dates · UTC':date(windowStart())+' – '+date(windowStart()+2*DAY)+' · UTC'
+  $('subtitle').textContent=history?rows.length+' records · UTC':dayMode==='today'?'Latest attempts across all dates · UTC':isoDay(windowStart())+' – '+isoDay(windowStart()+2*DAY)+' · UTC'
   $('listTitle').textContent=history?'Processing history':dayMode==='today'?'Recent processing':'Processing in these 72 hours'
   const limit=history?20:7
   page=Math.max(0,Math.min(page,Math.ceil(rows.length/limit)-1))
   let html='<div class="row labels"><span>Started</span><span>Pass / source</span><span>Images</span><span>Duration</span><span>Result</span></div>'
   for(const r of rows.slice(page*limit,(page+1)*limit)){
-    html+='<button class="row" data-run="'+escapeText(r.id)+'"><span>'+date(r.start)+'<small>'+clock(r.start)+'</small></span><span>'+escapeText(r.passId||r.scope)+'<small>'+escapeText(r.stage)+'</small></span><span class="num"><b>'+numImages(r)+'</b>'+(r.published?'<small>LASP ↗</small>':'')+'</span><span class="duration">'+duration(r)+'</span>'+badge(r.status)+'<span class="chev">›</span></button>'
+    html+='<button class="row" data-run="'+escapeText(r.id)+'"><span>'+isoDay(r.start)+'<small>'+clock(r.start)+'</small></span><span>'+escapeText(r.passId||r.scope)+'<small>'+escapeText(r.stage)+'</small></span><span class="num"><b>'+numImages(r)+'</b>'+(r.published?'<small>LASP ↗</small>':'')+'</span><span class="duration">'+duration(r)+'</span>'+badge(r.status)+'<span class="chev">›</span></button>'
   }
   if(!rows.length)html='<p class="empty">No matching processing runs.</p>'
   if(rows.length>limit&&(history||dayMode!=='today'))html+='<div class="pages"><button data-step="-1" '+(!page?'disabled':'')+'>Previous</button>'+(page+1)+' of '+Math.ceil(rows.length/limit)+'<button data-step="1" '+((page+1)*limit>=rows.length?'disabled':'')+'>Next</button></div>'
@@ -188,7 +188,7 @@ function show(title,body){
   $('details').scrollTop=0
 }
 function attempt(r){
-  return '<button class="attempt" data-run="'+escapeText(r.id)+'">'+date(r.start)+' · '+clock(r.start)+' · '+escapeText(r.stage)+' · '+numImages(r)+' images '+badge(r.status)+'</button>'
+  return '<button class="attempt" data-run="'+escapeText(r.id)+'">'+isoDay(r.start)+' · '+clock(r.start)+' · '+escapeText(r.stage)+' · '+numImages(r)+' images '+badge(r.status)+'</button>'
 }
 function showRun(r){
   const p=passFor(r)
@@ -206,7 +206,7 @@ function showPass(p){
 }
 function drawGroup(group){
   if(group.length===1)return group[0].p?showPass(group[0].p):showRun(group[0].r)
-  show('Timeline events · '+date(group[0].t),group.map(e=>e.r?attempt(e.r):'<button class="attempt" data-pass="'+escapeText(e.p.id)+'">'+clock(e.t)+' · '+escapeText(e.p.id)+badge(e.status)+'</button>').join(''))
+  show('Timeline events · '+isoDay(group[0].t),group.map(e=>e.r?attempt(e.r):'<button class="attempt" data-pass="'+escapeText(e.p.id)+'">'+clock(e.t)+' · '+escapeText(e.p.id)+badge(e.status)+'</button>').join(''))
 }
 function draw(){
   const history=historyMode()
@@ -217,7 +217,7 @@ function draw(){
   document.querySelector('.columns').classList.toggle('history',history)
   if(!state)return
   $('warnings').textContent=state.warnings.length?'Incomplete report · Check '+state.warnings.join(', '):''
-  if(dayMode==='latest'&&state.runs.length)$('day').value=isoDay(state.runs[0].start)
+  if(dayMode==='latest'&&state.runs.length)setDay(state.runs[0].start)
   drawVersions()
   drawCollectors()
   drawTimeline()
@@ -294,9 +294,20 @@ $('expand').onclick=()=>{$('expand').textContent=$('viewer').classList.toggle('l
 function shift(mode,day){
   dayMode=mode
   page=0
-  $('day').value=isoDay(day)
+  setDay(day)
   draw()
 }
+function setDay(t){
+  $('day').value=isoDay(t)
+  if(document.activeElement!==$('dayText'))$('dayText').value=$('day').value
+}
+$('dayText').onchange=()=>{
+  const text=$('dayText').value.trim()
+  const t=Date.parse(text+'T00:00:00Z')/1000
+  if(Number.isFinite(t)&&isoDay(t)===text&&t>0)shift('manual',t)
+  $('dayText').value=$('day').value
+}
+$('dayText').onblur=()=>{$('dayText').value=$('day').value}
 $('day').onchange=()=>shift('manual',selectedDay()||epoch())
 $('prev').onclick=()=>shift('manual',selectedDay()-86400)
 $('next').onclick=()=>shift('manual',selectedDay()+86400)
@@ -321,8 +332,8 @@ window.onhashchange=()=>{page=0;stop();draw();scrollTo(0,0)}
 window.onresize=drawTimeline
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else check()})
 setInterval(health,1000)
-setInterval(()=>{if(dayMode==='today')$('day').value=isoDay(epoch());if(!document.hidden)check()},60000)
-$('day').value=isoDay(epoch())
+setInterval(()=>{if(dayMode==='today')setDay(epoch());if(!document.hidden)check()},60000)
+setDay(epoch())
 health()
 draw()
 check()

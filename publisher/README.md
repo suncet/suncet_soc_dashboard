@@ -120,7 +120,7 @@ A new poll with no data leaves the last entry unchanged.
   insertion and the daily collection checkpoint. Decoded means that the
   local beacon decoder populated the decoded field. It makes no claim about
   Level 0.5 or science products.
-- **UHF ground network** shows latest source object modification time, latest
+- **LASP UHF ground network** shows latest source object modification time, latest
   local receipt completion and last successful S3 poll. The latest result
   covers all retained deliveries sharing the newest source second. Each
   requires matching input content in a Level 0.5 or pipeline manifest after

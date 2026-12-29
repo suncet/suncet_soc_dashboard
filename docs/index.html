@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<title>SunCET SOC · Processing status</title>
-<link rel="icon" href="sun.svg"><link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<title>SunCET Science Operations Center Dashboard</title>
+<link rel="icon" href="suncet.png"><link rel="stylesheet" href="style.css?v=2">
+<script src="app.js?v=2" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
- <div class="logo"><img src="sun.svg" width="42" height="42" alt=""> SunCET <span>SOC</span></div>
+ <h1 class="logo"><img src="suncet.png" width="48" height="48" alt=""><span>SunCET Science Operations Center Dashboard</span></h1>
  <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a></nav>
  <div class="clock" id="clock"></div>
 </div></header>
@@ -22,12 +22,14 @@
   <button id="refresh" aria-label="Check for new report">↻ Check now</button>
  </section>
  <div id="warnings" role="alert"></div>
- <section id="versions" hidden></section>
  <div id="overview">
  <section id="collectors" aria-label="Jetson telemetry collection"></section>
  <section class="panel timeline">
-  <div class="head"><div><h1>Pass timeline</h1><small id="lineCaption">X-band contacts and processing · UTC</small></div>
-   <div class="buttons"><button id="latest">Last activity</button><button id="today">Today</button><button id="prev" aria-label="Previous day">‹</button><input type="date" id="day" aria-label="Center date in UTC"><button id="next" aria-label="Next day">›</button></div>
+  <div class="head"><div><h2>Pass timeline</h2><small id="lineCaption">X-band contacts and processing · UTC</small></div>
+   <div class="buttons"><button id="latest">Last activity</button><button id="today">Today</button><button id="prev" aria-label="Previous day">‹</button><span class="dateControl">
+    <input type="text" id="dayText" aria-label="Center date in UTC, YYYY-MM-DD" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false">
+    <label class="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><input type="date" id="day" aria-label="Choose center date in UTC"></label>
+   </span><button id="next" aria-label="Next day">›</button></div>
   </div>
   <div id="rail"></div>
   <div id="contacts"></div>
@@ -61,6 +63,18 @@
   </div>
  </section>
  </div>
+ <section id="versions" aria-label="Current versions" hidden>
+  <div id="versionList"></div>
+  <div class="noteline">
+   <span id="versionNote"></span>
+   <details>
+    <summary>What do these versions mean?</summary>
+    <p><b>Pipeline software</b> identifies the processing code on the Jetson. <b>Level 0.5 schema</b> identifies the format of the decoded telemetry database. They can change independently.</p>
+    <p><b>Bus, CSIE and Dual SPS</b> identify the telemetry definitions the pipeline uses to decode each subsystem.</p>
+    <p><b>Data release</b> identifies the processing and calibration used to produce a set of files. When the Jetson reports no release, the dashboard shows the version of the latest Level 3 image at LASP. Test data come from ground testing.</p>
+   </details>
+  </div>
+ </section>
  <footer><span>SunCET Science Operations Center</span><span>All times UTC · Public processing summary</span></footer>
 </main>
 <dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form><div id="content"></div></dialog>
