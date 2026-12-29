@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <title>SunCET Science Operations Center Dashboard</title>
-<link rel="icon" href="suncet.png?v=3"><link rel="stylesheet" href="style.css?v=3">
-<script src="app.js?v=3" defer></script>
+<link rel="icon" href="suncet.png?v=4"><link rel="stylesheet" href="style.css?v=4">
+<script src="app.js?v=4" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
- <h1 class="logo"><img src="suncet.png?v=3" width="66" height="40" alt=""><span>SunCET Science Operations Center Dashboard</span></h1>
- <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a></nav>
+ <h1 class="logo"><img id="wordmark" src="suncet-white.png" width="68" height="68" alt="SunCET"><span>Science Operations Center Dashboard</span></h1>
+ <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a><button id="theme" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">☀</button></nav>
  <div class="clock" id="clock"></div>
 </div></header>
 <main class="wrap">
@@ -72,9 +72,9 @@
    <span id="versionNote"></span>
    <details>
     <summary>What do these versions mean?</summary>
-    <p><b>Pipeline software</b> is the release of the code installed on the Jetson. Each run records the versions it used.</p>
-    <p><b>Bus, CSIE and Dual SPS</b> are versions of command and telemetry databases (CTDBs). They define how to decode the incoming packets from each subsystem.</p>
-    <p><b>Level 0.5 schema</b> identifies the format of the DuckDB database that stores decoded values. A change to any decoder definition can require a new database version. Its number can differ from the bus version.</p>
+    <p><b>Pipeline software</b> gives the official release number of the <a href="https://github.com/suncet/suncet_processing_pipeline" target="_blank" rel="noopener">SunCET processing pipeline ↗</a> used as the base for processing. Individual fixes can be applied between releases.</p>
+    <p><b>Bus, CSIE and Dual SPS</b> identify the ground decoders selected for the flight software releases of the spacecraft bus and the two instruments. These settings describe how the pipeline interprets the packets. They do not confirm which versions are running on board.</p>
+    <p><b>Level 0.5 schema</b> identifies which decoded telemetry can share a DuckDB database. A decoder or validation change can require a new database even when the onboard software stays the same.</p>
     <p><b>Metadata</b> identifies the definition of the fields in the data products. The suffix <b>dev</b> means the definition is still in development.</p>
     <p>Run details can also include the <b>data release</b>, <b>calibration</b> and a <b>PSF ID</b> identifying the point spread function calibration used for image processing.</p>
    </details>

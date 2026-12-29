@@ -9,7 +9,8 @@ import time
 import webbrowser
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/suncet.png':'suncet.png'}
+FILES = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/suncet.png':'suncet.png',
+         '/suncet-main.png':'suncet-main.png','/suncet-white.png':'suncet-white.png'}
 MIME = {'.html':'text/html','.css':'text/css','.js':'text/javascript',
         '.png':'image/png','.jpg':'image/jpeg','.json':'application/json'}
 LOCK = threading.Lock()

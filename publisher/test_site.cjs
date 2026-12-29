@@ -10,7 +10,7 @@ const elements = Object.fromEntries([...html.matchAll(/id="([\w-]+)"/g)].map(m=>
   classList:{toggle(){}},clientWidth:840,value:'',innerHTML:'',textContent:''
 }]))
 const context = vm.createContext({
-  document:{getElementById:id=>elements[id],addEventListener(){},querySelectorAll:()=>[],
+  document:{documentElement:{classList:{toggle(_,on){this.on=on},contains(){return this.on}}},getElementById:id=>elements[id],addEventListener(){},querySelectorAll:()=>[],
             querySelector:()=>({classList:{toggle(){}}})},
   location:{hostname:'localhost'}, window:{}, setInterval(){},clearInterval(){}
 })
@@ -84,3 +84,18 @@ assert.equal(elements.dayText.value,'2028-02-29')
 run("$('next').onclick()")
 assert.equal(elements.dayText.value,'2028-03-01')
 console.log('ISO dates, date navigation, header and version labels passed.')
+
+assert.match(html,/alt="SunCET"><span>Science Operations Center Dashboard<\/span>/)
+assert.ok(html.includes('https://github.com/suncet/suncet_processing_pipeline'))
+assert.ok(elements.collectors.innerHTML.includes('https://dashboard.satnogs.org/d/eg1ifgcjtq77kf/suncet'))
+assert.doesNotMatch(elements.collectors.innerHTML,/<button[^>]*>[^]*?<a /)
+elements.theme.setAttribute=(name,value)=>{elements.theme[name]=value}
+run("$('theme').onclick()")
+assert.equal(elements.wordmark.src,'suncet-main.png')
+assert.equal(elements.theme['aria-pressed'],'true')
+run("$('theme').onclick()")
+assert.equal(elements.wordmark.src,'suncet-white.png')
+assert.equal(elements.theme['aria-pressed'],'false')
+run("state.versions.psf='example';drawVersions()")
+assert.doesNotMatch(elements.versionList.innerHTML,/PSF/)
+console.log('Dark and light wordmarks, external links and PSF placement passed.')

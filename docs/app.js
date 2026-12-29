@@ -56,7 +56,6 @@ function health(){
 function drawVersions(){
   const v=state.versions
   const values=['software','schema','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
-  if(v.psf)values.push(['PSF ID',v.psf])
   $('versions').hidden=false
   $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
   $('versionNote').textContent='Jetson test-processing defaults'+(v.calibration?' · Calibration '+v.calibration:'')
@@ -75,18 +74,20 @@ function drawCollectors(){
   $('collectors').innerHTML=['satnogs','uhf'].map(key=>{
     const s=state.telemetry?.[key]
     const radio=key==='satnogs'
-    const title='<b>'+stationName(key)+'</b>'
+    const link=radio?'<a href="https://dashboard.satnogs.org/d/eg1ifgcjtq77kf/suncet" target="_blank" rel="noopener">Public dashboard ↗</a>':''
+    const title='<span class="stationTitle"><b>'+stationName(key)+'</b>'+link+'</span>'
     const available=s&&s.collector!=='Unavailable'
     const summary=!available?'Awaiting collector data':radio?
       s.decoded+' of '+s.total+' receipts decoded':
       s.processed+' of '+s.total+' files verified · '+s.testOnly+' test only'
     const fields=[[radio?'Latest reception':'Latest delivery',s?.source],
       ['Last database entry',s?.stored],['Last successful poll',s?.pull]]
-    return '<button class="panel station" data-station="'+key+'">'+
+    return '<div class="panel station">'+
       '<span class="pair">'+title+badge(s?.collector||'Unavailable')+'</span>'+
+      '<button class="stationDetail" data-station="'+key+'" aria-label="'+stationName(key)+' collection details">'+
       '<span class="times">'+fields.map(([key,value])=>'<span><small>'+key+'</small>'+stamp(value)+'</span>').join('')+'</span>'+
       '<span class="resultline"><small>Latest data</small>'+badge(s?.status||'Unknown')+
-      '<span class="summary">'+summary+'</span><span class="chev">›</span></span></button>'
+      '<span class="summary">'+summary+'</span><span class="chev">›</span></span></button></div>'
   }).join('')
 }
 function showStation(key){
@@ -295,6 +296,19 @@ async function check(){
     checking=false
   }
 }
+function applyTheme(light){
+  document.documentElement.classList.toggle('light',light)
+  $('wordmark').src=light?'suncet-main.png':'suncet-white.png'
+  $('theme').setAttribute('aria-pressed',String(light))
+  $('theme').textContent=light?'☾':'☀'
+  $('theme').title=light?'Switch to dark mode':'Switch to light mode'
+}
+$('theme').onclick=()=>{
+  const light=!document.documentElement.classList.contains('light')
+  applyTheme(light)
+  try{localStorage.setItem('suncet-dashboard-theme',light?'light':'dark')}catch{}
+}
+try{if(localStorage.getItem('suncet-dashboard-theme')==='light')applyTheme(true)}catch{}
 $('frame').onerror=()=>{stop();$('imageNote').textContent='Preview unavailable. Open the original JP2 at LASP.'}
 $('play').onclick=()=>{if(playback)return stop();display(position+1);$('play').textContent='Ⅱ Pause';playback=setInterval(()=>display(position+1),750)}
 $('back').onclick=()=>{stop();display(position-1)}
