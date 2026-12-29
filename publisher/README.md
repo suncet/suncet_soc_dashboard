@@ -38,6 +38,11 @@ The last known sample remains visible on an open page. A delayed report
 can indicate a network, GitHub or publisher problem as well as a Jetson outage.
 No person is messaged automatically.
 
+The pass column shows the scheduled X-band ID when a run is linked. Otherwise,
+Custom run means a separate processing_runs folder (internal scope Named),
+Test run covers test or synthetic inputs, Benchmark is a performance run,
+and Pipeline covers standard processing folders. These are sources, not results.
+
 Manifests map to unique public run references. The exporter retains previous
 attempts in the last snapshot when the underlying files rotate. Counts cover
 new or changed FITS images in a run, deduplicating standard L1–3 observation
@@ -86,15 +91,17 @@ actual receipt timestamp. Set `cancelled` to true for cancelled contacts.
 
 ## LASP viewer
 
-The hourly indexer reads only the public LASP release folders. It uses the
-five TVAC-2 ground-test images as an explicitly labeled fallback until there
-are non-test L3 releases. The viewer then plays the public flight sequence,
-one frame per published Level 3 JP2, with a constant display interval and
-original observation timestamps. Images are reduced JPEG previews. Use the
-LASP links for original products. The acquisition cadence is independent of
-the playback speed. The feed retains thumbnails in Git. Before sustained
-one-minute flight cadence, move the long-term preview store to LASP or
-another archive to avoid unbounded Git history and directory growth.
+The Jetson checks the current and previous UTC month of public LASP flight
+products hourly. It selects the last Level 3 JP2 observation in each UTC hour,
+preferring the highest data version on ties. The feed shows at most 24 such
+hours, retaining the last flight sequence during gaps. Older previews leave
+the current feed but stay in Git history. The player never downloads a
+mission-length index. The original image and folder links point to LASP.
+No ground-test fallback or test calibration identifier is used.
+
+The Jetson needs Linux flock for the brief, coordinated media index update.
+A full mission viewer should use an external archive such as Helioviewer
+after SunCET is registered there.
 
 ## Checks
 

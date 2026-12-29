@@ -5,12 +5,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <title>SunCET Science Operations Center Dashboard</title>
-<link rel="icon" href="suncet.png"><link rel="stylesheet" href="style.css?v=2">
-<script src="app.js?v=2" defer></script>
+<link rel="icon" href="suncet.png?v=3"><link rel="stylesheet" href="style.css?v=3">
+<script src="app.js?v=3" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
- <h1 class="logo"><img src="suncet.png" width="48" height="48" alt=""><span>SunCET Science Operations Center Dashboard</span></h1>
+ <h1 class="logo"><img src="suncet.png?v=3" width="66" height="40" alt=""><span>SunCET Science Operations Center Dashboard</span></h1>
  <nav><a href="#overview">Overview</a><a href="#history">Run history</a><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">LASP archive ↗</a></nav>
  <div class="clock" id="clock"></div>
 </div></header>
@@ -25,7 +25,7 @@
  <div id="overview">
  <section id="collectors" aria-label="Jetson telemetry collection"></section>
  <section class="panel timeline">
-  <div class="head"><div><h2>Pass timeline</h2><small id="lineCaption">X-band contacts and processing · UTC</small></div>
+  <div class="head"><div><h2>X-band Downlink Pass Timeline</h2><small id="lineCaption">X-band contacts and processing · UTC</small></div>
    <div class="buttons"><button id="latest">Last activity</button><button id="today">Today</button><button id="prev" aria-label="Previous day">‹</button><span class="dateControl">
     <input type="text" id="dayText" aria-label="Center date in UTC, YYYY-MM-DD" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off" spellcheck="false">
     <label class="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><input type="date" id="day" aria-label="Choose center date in UTC"></label>
@@ -41,13 +41,15 @@
   <div class="filters" id="filters" hidden>
    <input id="find" type="search" placeholder="Pass, date, version or run…" aria-label="Find runs">
    <select id="result" aria-label="Result"><option value="">All results</option><option>Succeeded</option><option>Partial</option><option>Failed</option><option>Processing</option><option>Queued</option><option>Unconfirmed</option><option>Unknown</option></select>
-   <select id="scope" aria-label="Source"><option value="">All sources</option><option>Pipeline</option><option>Named</option><option>Test</option><option>Benchmark</option></select>
+   <select id="scope" aria-label="Source"><option value="">All sources</option><option>Pipeline</option><option value="Named">Custom run</option><option value="Test">Test run</option><option>Benchmark</option></select>
   </div>
   <div id="rows"></div>
  </section>
  <section class="panel" id="viewer">
-  <div class="head"><h2>Level 3 imagery</h2><button id="expand" aria-label="Expand viewer">Expand ⤢</button></div>
-  <div id="mediaEmpty">Checking LASP archive…</div>
+  <div class="head"><h2>Level 3 imagery</h2><button hidden id="expand" aria-label="Expand viewer">Expand ⤢</button></div>
+  <div id="mediaEmpty"><b id="mediaStatus">Checking LASP archive…</b>
+   <p id="mediaHint"></p><a href="https://lasp.colorado.edu/data/store/suncet/" target="_blank" rel="noopener">Browse LASP archive ↗</a>
+  </div>
   <div id="movie" hidden>
    <div class="image"><img id="frame" alt="SunCET Level 3 preview"><span id="type"></span></div>
    <div class="controls">
@@ -64,18 +66,21 @@
  </section>
  </div>
  <section id="versions" aria-label="Current versions" hidden>
+  <h2>Versions</h2>
   <div id="versionList"></div>
   <div class="noteline">
    <span id="versionNote"></span>
    <details>
     <summary>What do these versions mean?</summary>
-    <p><b>Pipeline software</b> identifies the processing code on the Jetson. <b>Level 0.5 schema</b> identifies the format of the decoded telemetry database. They can change independently.</p>
-    <p><b>Bus, CSIE and Dual SPS</b> identify the telemetry definitions the pipeline uses to decode each subsystem.</p>
-    <p><b>Data release</b> identifies the processing and calibration used to produce a set of files. When the Jetson reports no release, the dashboard shows the version of the latest Level 3 image at LASP. Test data come from ground testing.</p>
+    <p><b>Pipeline software</b> is the release of the code installed on the Jetson. Each run records the versions it used.</p>
+    <p><b>Bus, CSIE and Dual SPS</b> are versions of command and telemetry databases (CTDBs). They define how to decode the incoming packets from each subsystem.</p>
+    <p><b>Level 0.5 schema</b> identifies the format of the DuckDB database that stores decoded values. A change to any decoder definition can require a new database version. Its number can differ from the bus version.</p>
+    <p><b>Metadata</b> identifies the definition of the fields in the data products. The suffix <b>dev</b> means the definition is still in development.</p>
+    <p>Run details can also include the <b>data release</b>, <b>calibration</b> and a <b>PSF ID</b> identifying the point spread function calibration used for image processing.</p>
    </details>
   </div>
  </section>
- <footer><span>SunCET Science Operations Center</span><span>All times UTC · Public processing summary</span></footer>
+ <footer>All times UTC</footer>
 </main>
 <dialog id="details"><form method="dialog"><button aria-label="Close">×</button></form><div id="content"></div></dialog>
 </body></html>

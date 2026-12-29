@@ -22,11 +22,18 @@ function badge(status) {
   const [color,mark]=tone(status)
   return '<span class="status '+color+'"><i>'+mark+'</i>'+escapeText(status)+'</span>'
 }
-let state,media,problem='',page=0,dayMode='today',checking=false
+let state,problem='',page=0,dayMode='today',checking=false
 let frames=[],position=0,playback=null
 const passFor = r => state.passes.find(p=>p.id===r.passId)
 const matching = p => state.runs.filter(r=>r.passId===p.id)
-const versions = {software:'Pipeline software',schema:'Level 0.5 schema',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF'}
+const versions = {software:'Pipeline software',schema:'Level 0.5 schema',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF ID'}
+const runLabel = r => r.passId || ({Named:'Custom run',Test:'Test run'}[r.scope] || r.scope)
+const runSources = {
+  Named:'This run used a dedicated processing folder. Its private folder name is omitted.',
+  Test:'This run used test data or a synthetic input.',
+  Pipeline:'This run used the standard pipeline folders.',
+  Benchmark:'This run measured pipeline performance.'
+}
 const numImages = r => {
   const expected=passFor(r)?.expected
   return r.images.toLocaleString('en-US')+(expected!=null?' / '+expected:'')
@@ -48,15 +55,11 @@ function health(){
 }
 function drawVersions(){
   const v=state.versions
-  const test=media?.frames.filter(f=>f.test).at(-1)
-  const latest=media?.frames.filter(f=>!f.test).at(-1)
   const values=['software','schema','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
-  values.push(
-    [v.data?'Data release':latest?'LASP data version':test?'LASP test data version':'Data release',v.data||latest?.version||test?.version],
-    [v.psf?'PSF model':latest?'PSF model':'Test PSF ID',v.psf||(!latest&&media?.testPsf)||null])
+  if(v.psf)values.push(['PSF ID',v.psf])
   $('versions').hidden=false
   $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
-  $('versionNote').textContent='Jetson test-processing defaults · Calibration '+(v.calibration||'version unreported')
+  $('versionNote').textContent='Jetson test-processing defaults'+(v.calibration?' · Calibration '+v.calibration:'')
 }
 function passStatus(p){
   if(p.cancelled)return 'Cancelled'
@@ -167,7 +170,7 @@ function drawRuns(){
   if(history){
     const query=$('find').value.trim().toLowerCase()
     rows=rows.filter(r=>(!$('result').value||$('result').value===r.status)&&(!$('scope').value||$('scope').value===r.scope)&&
-      [r.passId,r.stage,r.id,isoDay(r.start),...Object.values(r.versions)].join(' ').toLowerCase().includes(query))
+      [runLabel(r),r.stage,r.id,isoDay(r.start),...Object.values(r.versions)].join(' ').toLowerCase().includes(query))
   }else if(dayMode!=='today')rows=rows.filter(r=>withinWindow(r.start))
   $('subtitle').textContent=history?rows.length+' records · UTC':dayMode==='today'?'Latest attempts across all dates · UTC':isoDay(windowStart())+' – '+isoDay(windowStart()+2*DAY)+' · UTC'
   $('listTitle').textContent=history?'Processing history':dayMode==='today'?'Recent processing':'Processing in these 72 hours'
@@ -175,7 +178,7 @@ function drawRuns(){
   page=Math.max(0,Math.min(page,Math.ceil(rows.length/limit)-1))
   let html='<div class="row labels"><span>Started</span><span>Pass / source</span><span>Images</span><span>Duration</span><span>Result</span></div>'
   for(const r of rows.slice(page*limit,(page+1)*limit)){
-    html+='<button class="row" data-run="'+escapeText(r.id)+'"><span>'+isoDay(r.start)+'<small>'+clock(r.start)+'</small></span><span>'+escapeText(r.passId||r.scope)+'<small>'+escapeText(r.stage)+'</small></span><span class="num"><b>'+numImages(r)+'</b>'+(r.published?'<small>LASP ↗</small>':'')+'</span><span class="duration">'+duration(r)+'</span>'+badge(r.status)+'<span class="chev">›</span></button>'
+    html+='<button class="row" data-run="'+escapeText(r.id)+'"><span>'+isoDay(r.start)+'<small>'+clock(r.start)+'</small></span><span>'+escapeText(runLabel(r))+'<small>'+escapeText(r.stage)+'</small></span><span class="num"><b>'+numImages(r)+'</b>'+(r.published?'<small>LASP ↗</small>':'')+'</span><span class="duration">'+duration(r)+'</span>'+badge(r.status)+'<span class="chev">›</span></button>'
   }
   if(!rows.length)html='<p class="empty">No matching processing runs.</p>'
   if(rows.length>limit&&(history||dayMode!=='today'))html+='<div class="pages"><button data-step="-1" '+(!page?'disabled':'')+'>Previous</button>'+(page+1)+' of '+Math.ceil(rows.length/limit)+'<button data-step="1" '+((page+1)*limit>=rows.length?'disabled':'')+'>Next</button></div>'
@@ -196,10 +199,11 @@ function showRun(r){
   if(p&&r.published>=(p.received||p.end))lag=elapsed(r.published-(p.received||p.end))
   const folders=r.folders.filter(f=>/^(test\/)?20\d\d\/\d\d\/v\d+\.\d+\.\d+\/$/.test(f))
   let html=badge(r.status)+facts([['Run reference',r.id],['Started',stamp(r.start)],['Finished',stamp(r.end)],['Duration',duration(r)],['Images written',r.images],['Expected images',p?.expected??'Unknown'],['LASP transfer',r.published?stamp(r.published):'No matched receipt'],[p?.received?'Receipt to LASP':'Scheduled end to LASP',lag]])
+  if(!r.passId&&runSources[r.scope])html+='<small>'+runSources[r.scope]+' No X-band pass is linked.</small>'
   for(const f of folders)html+='<p><a href="'+archive+f+'" target="_blank" rel="noopener">LASP · '+f+' ↗</a></p>'
   html+='<h3>Versions recorded for this run</h3>'+facts(Object.entries(versions).map(([key,name])=>[name,r.versions[key]||'Unreported']))
   if(p)html+='<h3>Attempts for '+escapeText(p.id)+'</h3>'+matching(p).map(attempt).join('')
-  show((r.passId||r.scope)+' · '+r.stage,html)
+  show(runLabel(r)+' · '+r.stage,html)
 }
 function showPass(p){
   show(p.id+' · X-band',badge(passStatus(p))+facts([['Scheduled start',stamp(p.start)],['Scheduled end',stamp(p.end)],['Received',stamp(p.received)],['Est. processing start',stamp(p.process)],['Planned levels',p.levels.join(', ')||'Unspecified'],['Expected images',p.expected??'Unknown']])+'<h3>Processing attempts</h3>'+(matching(p).map(attempt).join('')||'No processing manifest yet.'))
@@ -234,19 +238,29 @@ function display(i){
   const f=frames[position]
   $('seek').value=position
   $('frame').src=source+'frames/'+f.image
-  $('frame').alt='SunCET '+(f.test?'ground test ':'')+'Level 3 · '+stamp(f.time)
+  $('frame').alt='SunCET Level 3 · '+stamp(f.time)
   $('obs').textContent=stamp(f.time)
   $('count').textContent=(position+1)+' / '+frames.length
   $('folder').href=archive+f.path.slice(0,f.path.lastIndexOf('/')+1)
   $('jp2').href=archive+f.path
-  $('type').textContent=f.test?'TVAC-2 · Ground test':'Level 3 · SunCET'
-  $('imageNote').textContent='Release '+f.version+' · '+(f.test?'Provisional Level 3 pass-through. Ground test only.':'Published observations.')+' Playback uses equal frame intervals.'
+  $('type').textContent='Level 3 · SunCET'
+  $('imageNote').textContent='Release '+f.version+' · One preview per available hour. Playback uses equal frame intervals.'
+}
+function emptyViewer(title,hint){
+  stop()
+  frames=[]
+  $('movie').hidden=$('expand').hidden=true
+  $('mediaEmpty').hidden=false
+  $('mediaStatus').textContent=title
+  $('mediaHint').textContent=hint
 }
 function loadPlayer(index){
-  const filtered=index.frames.filter(f=>/^(test-)?\d{8}_\d{6}-\d+\.\d+\.\d+\.jpg$/.test(f.image)&&/^(test\/)?20\d\d\/\d\d\/v[\d.]+\/suncet_telescope_level3_[\d_Zv.]+\.jp2$/.test(f.path))
-  const flight=filtered.filter(f=>!f.test)
-  const next=flight.length?flight:filtered
-  if(!next.length)throw Error('No frames')
+  const next=index.frames.slice(-24).filter(f=>!f.test&&Number.isFinite(f.time)&&
+    /^\d{8}_\d{6}-\d+\.\d+\.\d+\.jpg$/.test(f.image)&&
+    /^20\d\d\/\d\d\/v[\d.]+\/suncet_telescope_level3_[\d_Zv.]+\.jp2$/.test(f.path))
+  if(!next.length)return emptyViewer('Awaiting Level 3 flight images',
+    'The latest SunCET observation will appear here once LASP publishes it. Playback covers up to 24 hourly previews.')
+  $('expand').hidden=false
   const same=frames.length===next.length&&frames.at(-1)?.image===next.at(-1)?.image
   frames=next
   $('mediaEmpty').hidden=true
@@ -273,12 +287,9 @@ async function check(){
   health()
   draw()
   try{
-    media=await read('media.json')
-    loadPlayer(media)
-    if(state)drawVersions()
+    loadPlayer(await read('media.json'))
   }catch{
-    $('mediaEmpty').hidden=false
-    $('mediaEmpty').textContent='Level 3 archive index unavailable.'
+    emptyViewer('Preview index unavailable','Check the LASP archive for published images.')
   }finally{
     $('refresh').disabled=false
     checking=false
