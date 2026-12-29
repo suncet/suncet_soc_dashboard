@@ -26,7 +26,7 @@ let state,problem='',page=0,dayMode='today',checking=false
 let frames=[],position=0,playback=null
 const passFor = r => state.passes.find(p=>p.id===r.passId)
 const matching = p => state.runs.filter(r=>r.passId===p.id)
-const versions = {software:'Pipeline software',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',metadata:'Metadata',data:'Data release',calibration:'Calibration',psf:'PSF ID'}
+const versions = {software:'Pipeline software',metadata:'Metadata',bus:'Bus version',csie:'CSIE version',dsps:'Dual SPS version',data:'Data release',calibration:'Calibration',psf:'PSF ID'}
 const runLabel = r => r.passId || ({Named:'Custom run',Test:'Test run'}[r.scope] || r.scope)
 const runSources = {
   Named:'This run used a dedicated processing folder. Its private folder name is omitted.',
@@ -55,9 +55,11 @@ function health(){
 }
 function drawVersions(){
   const v=state.versions
-  const values=['software','bus','csie','dsps','metadata'].map(key=>[versions[key],v[key]])
+  const group=keys=>'<div class="versionGroup">'+keys.map(key=>
+    '<div class="ver"><small>'+versions[key]+'</small><b>'+escapeText(v[key]||'Unreported')+'</b></div>'
+  ).join('')+'</div>'
   $('versions').hidden=false
-  $('versionList').innerHTML=values.map(([k,val])=>'<div class="ver"><small>'+k+'</small><b>'+escapeText(val||'Unreported')+'</b></div>').join('')
+  $('versionList').innerHTML=group(['software','metadata'])+group(['bus','csie','dsps'])
   $('versionNote').textContent=v.calibration?'Calibration '+v.calibration:''
 }
 function passStatus(p){
